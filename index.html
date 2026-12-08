@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استمارة متابعة أداء مساعد رئيس النطاق</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --turquoise: #008996;
+      --turquoise-dark: #00606b;
+      --turquoise-light: #eef8f9;
+      --turquoise-border: #b2dfe4;
+      --text-main: #1e293b;
+      --bg-page: #f1f5f9;
+      --white: #ffffff;
+      --border-gray: #cbd5e1;
+      --font-majalla: 'Sakkal Majalla', 'Majalla', 'Simplified Arabic', 'Traditional Arabic', Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font-majalla);
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 8px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 15.5px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 794px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 10px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--turquoise-border);
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--turquoise-dark) 0%, var(--turquoise) 100%);
+      color: var(--white);
+      padding: 12px 16px;
+      text-align: center;
+      border-bottom: 4px solid #00464e;
+    }
+
+    .header-org {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #e0f7fa;
+      line-height: 1.25;
+    }
+
+    .header-title {
+      font-size: 1.48rem;
+      font-weight: 700;
+      margin: 3px 0;
+      background: rgba(255, 255, 255, 0.16);
+      display: inline-block;
+      padding: 2px 20px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .header-desc {
+      font-size: 0.96rem;
+      margin: 5px auto 0;
+      max-width: 720px;
+      color: #f0fdfa;
+      font-weight: 400;
+      line-height: 1.38;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      background-color: var(--turquoise-light);
+      border-bottom: 1px solid var(--turquoise-border);
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--white);
+      border: none;
+      border-radius: 7px;
+      padding: 8px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      background-color: #0f766e;
+    }
+
+    .btn-save:hover {
+      background-color: #115e59;
+    }
+
+    .btn-pdf {
+      background-color: #b91c1c;
+    }
+
+    .btn-pdf:hover {
+      background-color: #991b1b;
+    }
+
+    .btn-print {
+      background-color: var(--turquoise);
+    }
+
+    .btn-print:hover {
+      background-color: var(--turquoise-dark);
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .status-toast {
+      display: none;
+      text-align: center;
+      background-color: #065f46;
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .content {
+      padding: 12px 14px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--turquoise-dark);
+      background-color: var(--turquoise-light);
+      border-right: 5px solid var(--turquoise);
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin: 12px 0 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    .basic-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 7px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .field-group label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .field-group input,
+    .field-group select,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 8px;
+      border: 1px solid var(--border-gray);
+      border-radius: 6px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      background-color: #fff;
+    }
+
+    .field-group input:focus,
+    .field-group select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--turquoise);
+      box-shadow: 0 0 0 2px rgba(0, 137, 150, 0.14);
+    }
+
+    .criteria-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .criterion-card {
+      border: 1px solid var(--border-gray);
+      border-radius: 7px;
+      background-color: #ffffff;
+      padding: 7px 10px;
+      width: 100%;
+      min-width: 0;
+      overflow: visible;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .criterion-card:nth-child(even) {
+      background-color: #f8fafc;
+    }
+
+    .criterion-top {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .criterion-text-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .item-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      background-color: var(--turquoise);
+      color: #ffffff;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .item-text {
+      font-size: 0.95rem;
+      line-height: 1.38;
+      color: var(--text-main);
+      font-weight: 400;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-gray);
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: #fff;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .radio-option input[type="radio"] {
+      accent-color: var(--turquoise);
+      margin: 0;
+      width: 12px;
+      height: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .radio-option.selected {
+      background-color: var(--turquoise-light);
+      border-color: var(--turquoise);
+      color: var(--turquoise-dark);
+    }
+
+    .criterion-note-wrap {
+      margin-top: 6px;
+      width: 100%;
+      min-width: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .note-input {
+      width: 100%;
+      max-width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border-gray);
+      border-radius: 5px;
+      font-size: 0.92rem;
+      line-height: 1.38;
+      resize: vertical;
+      min-height: 30px;
+      height: auto;
+      background-color: #ffffff;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    #recommendations {
+      min-height: 48px;
+      height: auto;
+      line-height: 1.4;
+      resize: vertical;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .export-full-text {
+      display: none;
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border-gray);
+      border-radius: 5px;
+      background-color: #ffffff;
+      color: #0f172a;
+      font-size: 0.9rem;
+      line-height: 1.38;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      overflow: visible;
+      height: auto;
+      min-height: 26px;
+    }
+
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 7px 10px;
+      background-color: var(--turquoise-light);
+      border: 1px solid var(--turquoise-border);
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--turquoise-dark);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .summary-badges {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .summary-badges strong {
+      font-size: 1.02rem;
+      color: #00464e;
+    }
+
+    .approval-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .sig-box {
+      border: 1px dashed var(--turquoise);
+      border-radius: 8px;
+      background-color: #f8fafc;
+      padding: 6px;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    canvas#signaturePad {
+      width: 100%;
+      height: 70px;
+      background-color: #ffffff;
+      border: 1px solid var(--border-gray);
+      border-radius: 5px;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+
+    .sig-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .btn-clear-sig {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+    }
+
+    .pdf-page-block {
+      width: 100%;
+      background: #ffffff;
+      overflow: visible;
+    }
+
+    .pdf-page-break {
+      break-before: page;
+      page-break-before: always;
+    }
+
+    @media (max-width: 680px) {
+      body {
+        padding: 8px 6px;
+        font-size: 15px;
+      }
+      .basic-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .criterion-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      .radio-group {
+        justify-content: flex-start;
+      }
+      .radio-option {
+        flex: 1 1 0;
+      }
+      .approval-grid {
+        grid-template-columns: 1fr;
+      }
+      .content {
+        padding: 10px;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      html, body {
+        direction: rtl !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        font-size: 10.5pt;
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+      .container, .content, #evalForm, .pdf-page-block {
+        direction: rtl !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+      .container {
+        border: 1px solid var(--turquoise-border) !important;
+      }
+      .pdf-page-break {
+        break-before: page !important;
+        page-break-before: always !important;
+      }
+      textarea.note-input,
+      textarea#recommendations {
+        display: none !important;
+      }
+      .export-full-text {
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 24px !important;
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+      }
+      .criterion-card,
+      .criterion-top,
+      .criterion-note-wrap,
+      .field-group,
+      .basic-grid,
+      .section-title,
+      .summary-bar,
+      .approval-grid,
+      .sig-box {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        overflow: visible !important;
+      }
+      .toolbar, .status-toast, .btn-clear-sig, .sig-hint {
+        display: none !important;
+      }
+      .header,
+      .section-title,
+      .summary-bar,
+      .radio-option.selected,
+      .item-num,
+      .criterion-card,
+      .criterion-card:nth-child(even) {
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+      .radio-group {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+      }
+      .radio-option:not(.selected) {
+        opacity: 0.42;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="printableArea">
+  <div class="pdf-page-block" id="pageOneBlock">
+    <header class="header">
+      <div class="header-org">
+        <div>إدارة التعليم بمنطقة الرياض</div>
+        <div>الشؤون التعليمية</div>
+        <div>إدارة الإدارة المدرسية</div>
+      </div>
+      <div class="header-title">متابعة أداء مساعد رئيس النطاق</div>
+      <p class="header-desc">
+        استمارة إلكترونية لمتابعة وتقويم مستوى تنفيذ مهام مساعد رئيس النطاق استناداً إلى الموجهات الاسترشادية لأعمال الفرق التنفيذية.
+      </p>
+    </header>
+
+    <div class="toolbar" data-html2canvas-ignore="true">
+      <button type="button" id="btnSaveDraft" class="btn-action btn-save" onclick="window.saveFormExplicitly()">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+          <polyline points="17 21 17 13 7 13 7 21"></polyline>
+          <polyline points="7 3 7 8 15 8"></polyline>
+        </svg>
+        <span>حفظ البيانات</span>
+      </button>
+
+      <button type="button" id="btnExportPdfOnly" class="btn-action btn-pdf" onclick="window.exportPdfAligned()">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="12" x2="12" y2="18"></line>
+          <polyline points="9 15 12 18 15 15"></polyline>
+        </svg>
+        <span>حفظ وتصدير PDF</span>
+      </button>
+
+      <button type="button" id="btnPrintOnly" class="btn-action btn-print" onclick="window.printFormAligned()">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"></polyline>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        <span>طباعة الاستمارة</span>
+      </button>
+    </div>
+    <div id="toast" class="status-toast" data-html2canvas-ignore="true"></div>
+
+    <form id="evalForm" class="content" onsubmit="return false;">
+      <div class="section-title">البيانات الأساسية</div>
+      <div class="basic-grid">
+        <div class="field-group">
+          <label for="assistantName">اسم مساعد رئيس النطاق</label>
+          <input type="text" id="assistantName" name="assistantName" placeholder="الاسم الثلاثي أو الرباعي" />
+        </div>
+        <div class="field-group">
+          <label for="sectorName">النطاق أو المحافظة</label>
+          <input type="text" id="sectorName" name="sectorName" placeholder="مثال: النطاق السابع" />
+        </div>
+        <div class="field-group">
+          <label for="visitDay">يوم الزيارة</label>
+          <select id="visitDay" name="visitDay">
+            <option value="">اختر اليوم...</option>
+            <option value="الأحد">الأحد</option>
+            <option value="الإثنين">الإثنين</option>
+            <option value="الثلاثاء">الثلاثاء</option>
+            <option value="الأربعاء">الأربعاء</option>
+            <option value="الخميس">الخميس</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="visitDate">تاريخ الزيارة</label>
+          <input type="date" id="visitDate" name="visitDate" />
+        </div>
+        <div class="field-group">
+          <label for="visitNumber">رقم الزيارة</label>
+          <input type="text" id="visitNumber" name="visitNumber" placeholder="مثال: الأولى أو ١" />
+        </div>
+      </div>
+
+      <div class="section-title">معايير التقييم (الصفحة الأولى: البنود 1 - 7)</div>
+      <div class="criteria-list" id="criteriaListPage1">
+        <div class="criterion-card">
+          <div class="criterion-top">
+            <div class="criterion-text-wrap"><span class="item-num">1</span><span class="item-text">مساندة رئيس النطاق في الأعمال الموكلة إليه والإنابة عنه عند الحاجة لذلك.</span></div>
+            <div class="radio-group"><label class="radio-option"><input type="radio" name="level_1" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_1" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_1" value="low"> منخفض</label></div>
+          </div>
+          <div class="criterion-note-wrap">
+            <textarea class="note-input" name="note_1" rows="1" placeholder="ملاحظات..."></textarea>
+            <div class="export-full-text" data-for="note_1"></div>
+          </div>
+        </div>
+
+        <div class="criterion-card">
+          <div class="criterion-top">
+            <div class="criterion-text-wrap"><span class="item-num">2</span><span class="item-text">متابعة وتحليل مؤشرات أداء مدارس النطاق وتحديد الأولويات ومجالات الدعم، ورفع التوصيات لرئيس الفريق بما يدعم اتخاذ القرار.</span></div>
+            <div class="radio-group"><label class="radio-option"><input type="radio" name="level_2" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_2" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_2" value="low"> منخفض</label></div>
+          </div>
+          <div class="criterion-note-wrap">
+            <textarea class="note-input" name="note_2" rows="1" placeholder="ملاحظات..."></textarea>
+            <div class="export-full-text" data-for="note_2"></div>
+          </div>
+        </div>
+
+        <div class="criterion-card">
+          <div class="criterion-top">
+            <div class="criterion-text-wrap"><span class="item-num">3</span><span class="item-text">متابعة وتقويم خطط المشرفين التنفيذيين وأعضاء الفريق المساند، ومتابعة تنفيذها ميدانياً، وتحليل مخرجاتها، بما يسهم في قياس مستوى التقدم، وتحديد جوانب التحسين، وتجويد الممارسات الإشرافية وفق مؤشرات الأداء المعتمدة، وضمان مواءمتها مع مؤشرات الأداء المعتمدة.</span></div>
+            <div class="radio-group"><label class="radio-option"><input type="radio" name="level_3" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_3" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_3" value="low"> منخفض</label></div>
+          </div>
+          <div class="criterion-note-wrap">
+            <textarea class="note-input" name="note_3" rows="1" placeholder="ملاحظات..."></textarea>
+            <div class="export-full-text" data-for="note_3"></div>
+          </div>
+        </div>
+
+        <div class="criterion-card">
+          <div class="criterion-top">
+            <div class="criterion-text-wrap"><span class="item-num">4</span><span class="item-text">متابعة المهام والتكليفات والبرامج الواردة من إدارة التعليم، وتنسيق عمليات تنفيذها مع المشرفين التنفيذيين والأخصائيين - نواتج التعلم والنشاط الطلابي والتوجيه الطلابي والإدارة المدرسية - ومتابعة التزامهم بتحقيق متطلباتها وفق الإطار الزمني.</span></div>
+            <div class="radio-group"><label class="radio-option"><input type="radio" name="level_4" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_4" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_4" value="low"> منخفض</label></div>
+          </div>
+          <div class="criterion-note-wrap">
+            <textarea class="note-input" name="note_4" rows="1" placeholder="ملاحظات..."></textarea>
+            <div class="export-full-text" data-for="note_4"></div>
+          </div>
+        </div>
+
+        <div class="criterion-card">
+          <div class="criterion-top">
+            <div class="criterion-text-wrap"><span class="item-num">5</span><span class="item-text">متابعة التزام الأخصائيين - نواتج التعلم والنشاط والتوجيه والإدارة المدرسية - والمشرفين التنفيذيين بتنفيذ خطط الدعم والتدخلات العلاجية الموجهة لرفع نسب الانضباط، الالتزام التعلمي، نواتج التعلم، منصة مدرستي، وكافة المستهدفات والمؤشرات المعتمدة.</span></div>
+            <div class="radio-group"><label class="radio-option"><input type="radio" name="level_5" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_5" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_5" value="low"> منخفض</label></div>
+          </div>
+          <div class="criterion-note-wrap">
+            <textarea class="note-input" name="note_5" rows="1" placeholder="ملاحظات..."></textarea>
+            <div class="export-full-text" data-for="note_5"></div>
+          </div>
+        </div>
+
+        <div class="criterion-card">
+          <div class="criterion-top">
+            <div class="criterion-text-wrap"><span class="item-num">6</span><span class="item-text">حصر تقارير الاحتياج التدريبي الواردة من المشرفين التنفيذيين والأخصائيين - نواتج التعلم والنشاط والتوجيه والإدارة المدرسية - والرفع بها لرئيس النطاق.</span></div>
+            <div class="radio-group"><label class="radio-option"><input type="radio" name="level_6" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_6" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_6" value="low"> منخفض</label></div>
+          </div>
+          <div class="criterion-note-wrap">
+            <textarea class="note-input" name="note_6" rows="1" placeholder="ملاحظات..."></textarea>
+            <div class="export-full-text" data-for="note_6"></div>
+          </div>
+        </div>
+
+        <div class="criterion-card">
+          <div class="criterion-top">
+            <div class="criterion-text-wrap"><span class="item-num">7</span><span class="item-text">تنسيق مجتمعات التعلم المهنية للمشرفين التنفيذيين والفريق المساند، وتوثيق مخرجاتها، والرفع بالتوصيات لرئيس النطاق.</span></div>
+            <div class="radio-group"><label class="radio-option"><input type="radio" name="level_7" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_7" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_7" value="low"> منخفض</label></div>
+          </div>
+          <div class="criterion-note-wrap">
+            <textarea class="note-input" name="note_7" rows="1" placeholder="ملاحظات..."></textarea>
+            <div class="export-full-text" data-for="note_7"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pdf-page-block pdf-page-break" id="pageTwoBlock">
+      <div class="content">
+        <div class="section-title">معايير التقييم (الصفحة الثانية: البنود 8 - 16)</div>
+        <div class="criteria-list" id="criteriaListPage2">
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">8</span><span class="item-text">تعزيز التكامل والتنسيق بين المشرفين التنفيذيين وأعضاء الفريق المساند، بما يضمن وضوح الأدوار وتكامل جهود الدعم المقدمة للمدارس وعدم تعارضها.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_8" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_8" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_8" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_8" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_8"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">9</span><span class="item-text">المساهمة في دراسة التقارير الواردة من المشرفين التنفيذيين والأخصائيين - نواتج التعلم والنشاط الطلابي والتوجيه الطلابي والإدارة المدرسية - ومتابعة مستويات الأداء وجودة تنفيذ المهام وتقديم المرئيات والتوصيات لرئيس النطاق.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_9" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_9" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_9" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_9" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_9"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">10</span><span class="item-text">دعم ومساندة رئيس النطاق في الإشراف على التزام المشرفين التنفيذيين فيما يتعلق بإنجاز عمليات تقويم الأداء الوظيفي ومواثيق الأداء لمديري المدارس.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_10" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_10" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_10" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_10" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_10"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">11</span><span class="item-text">المساهمة في اقتراح المعالجات للتحديات والمشكلات المرفوعة من قبل المشرفين التنفيذيين والأخصائيين، وتصعيد ما يلزم منها لرئيس النطاق.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_11" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_11" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_11" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_11" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_11"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">12</span><span class="item-text">إعداد التقارير الدورية عن مستوى تقدم العمل في المؤشرات المعتمدة، ورفعها لرئيس النطاق.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_12" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_12" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_12" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_12" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_12"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">13</span><span class="item-text">دعم ومساندة رئيس النطاق في متابعة الشكاوى والقضايا الفنية المتعلقة بمدارس النطاق مع المشرفين التنفيذيين والجهات ذات العلاقة وفق الأنظمة والإجراءات المعتمدة.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_13" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_13" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_13" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_13" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_13"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">14</span><span class="item-text">القيام بالمهام ذات العلاقة وفق ما ورد في الدليل التنظيمي لإدارة التعليم العامة - دليل المهام والمسؤوليات.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_14" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_14" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_14" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_14" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_14"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">15</span><span class="item-text">العمل وفق النموذج الإشرافي في ضوء تمكين المدرسة، وبما يتواءم مع توجهات المرحلة الحالية والمستهدفات الوزارية.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_15" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_15" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_15" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_15" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_15"></div>
+            </div>
+          </div>
+
+          <div class="criterion-card">
+            <div class="criterion-top">
+              <div class="criterion-text-wrap"><span class="item-num">16</span><span class="item-text">القيام بأي مهام يكلف بها حسب متطلبات العمل وبما يتواءم مع توجهات المرحلة الحالية والمستهدفات الوزارية.</span></div>
+              <div class="radio-group"><label class="radio-option"><input type="radio" name="level_16" value="high"> عالٍ</label><label class="radio-option"><input type="radio" name="level_16" value="med"> متوسط</label><label class="radio-option"><input type="radio" name="level_16" value="low"> منخفض</label></div>
+            </div>
+            <div class="criterion-note-wrap">
+              <textarea class="note-input" name="note_16" rows="1" placeholder="ملاحظات..."></textarea>
+              <div class="export-full-text" data-for="note_16"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-bar">
+          <span>ملخص التقييم:</span>
+          <div class="summary-badges">
+            <span>عالٍ: <strong id="countHigh" class="pdf-count-high">0</strong></span>
+            <span>متوسط: <strong id="countMed" class="pdf-count-med">0</strong></span>
+            <span>منخفض: <strong id="countLow" class="pdf-count-low">0</strong></span>
+            <span>المُقيّم: <strong id="countTotal" class="pdf-count-total">0 / 16</strong></span>
+          </div>
+        </div>
+
+        <div class="section-title">التوصيات والمقترحات</div>
+        <div class="field-group">
+          <textarea id="recommendations" name="recommendations" rows="2" placeholder="اكتب التوصيات والمقترحات التطويرية هنا..."></textarea>
+          <div class="export-full-text" data-for="recommendations"></div>
+        </div>
+
+        <div class="section-title">الاعتماد</div>
+        <div class="approval-grid">
+          <div class="field-group">
+            <label for="headName">اسم رئيس النطاق</label>
+            <input type="text" id="headName" name="headName" placeholder="أدخل اسم رئيس النطاق" />
+          </div>
+          <div class="field-group">
+            <label>التوقيع</label>
+            <div class="sig-box">
+              <canvas id="signaturePad"></canvas>
+              <div class="sig-actions" data-html2canvas-ignore="true">
+                <span class="sig-hint">ارسم التوقيع باللمس أو الفأرة داخل الإطار</span>
+                <button type="button" id="btnClearSig" class="btn-clear-sig" onclick="window.clearSigPad()">مسح التوقيع</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  var STORAGE_KEY = 'sector_assistant_eval_v4';
+  var memoryStore = {};
+
+  function setStoredData(obj) {
+    var jsonStr = JSON.stringify(obj);
+    memoryStore[STORAGE_KEY] = jsonStr;
+    try { localStorage.setItem(STORAGE_KEY, jsonStr); } catch (e) {}
+    try { sessionStorage.setItem(STORAGE_KEY, jsonStr); } catch (e) {}
+    try {
+      window.name = 'SECTOR_EVAL_DATA:' + encodeURIComponent(jsonStr);
+    } catch (e) {}
+  }
+
+  function getStoredData() {
+    if (memoryStore[STORAGE_KEY]) {
+      try { return JSON.parse(memoryStore[STORAGE_KEY]); } catch (e) {}
+    }
+    try {
+      var ls = localStorage.getItem(STORAGE_KEY);
+      if (ls) return JSON.parse(ls);
+    } catch (e) {}
+    try {
+      var ss = sessionStorage.getItem(STORAGE_KEY);
+      if (ss) return JSON.parse(ss);
+    } catch (e) {}
+    try {
+      if (window.name && window.name.indexOf('SECTOR_EVAL_DATA:') === 0) {
+        return JSON.parse(decodeURIComponent(window.name.slice('SECTOR_EVAL_DATA:'.length)));
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function autoResizeTextarea(ta) {
+    if (!ta) return;
+    ta.style.height = 'auto';
+    var minH = ta.id === 'recommendations' ? 48 : 30;
+    ta.style.height = Math.max(ta.scrollHeight, minH) + 'px';
+  }
+
+  function syncAllExportTextBlocks() {
+    var textareas = document.querySelectorAll('#evalForm textarea');
+    for (var i = 0; i < textareas.length; i++) {
+      var ta = textareas[i];
+      autoResizeTextarea(ta);
+      var box = document.querySelector('.export-full-text[data-for="' + ta.name + '"]');
+      if (box) {
+        var val = (ta.value || '').trim();
+        if (val) {
+          box.textContent = ta.value;
+          box.style.color = '#0f172a';
+        } else {
+          box.textContent = ta.getAttribute('placeholder') || 'ملاحظات...';
+          box.style.color = '#64748b';
+        }
+      }
+    }
+  }
+
+  function readCountsDirectFromOptions(rootScope) {
+    var scope = rootScope || document;
+    var high = 0, med = 0, low = 0;
+    var pickedByName = {};
+    var opts = scope.querySelectorAll('.criteria-list .radio-option');
+    for (var i = 0; i < opts.length; i++) {
+      var opt = opts[i];
+      var inp = opt.querySelector('input[type="radio"]');
+      var isSel = Boolean((inp && inp.checked) || opt.classList.contains('selected'));
+      if (isSel && inp) {
+        var val = String(inp.value || '').trim();
+        var rName = String(inp.name || '').trim() || ('item_' + i);
+        if (val === 'high' || val === 'med' || val === 'low') {
+          pickedByName[rName] = val;
+        }
+      }
+    }
+    for (var k in pickedByName) {
+      if (pickedByName[k] === 'high') high++;
+      else if (pickedByName[k] === 'med') med++;
+      else if (pickedByName[k] === 'low') low++;
+    }
+    return {
+      high: high,
+      med: med,
+      low: low,
+      total: high + med + low
+    };
+  }
+
+  function computeEvaluationCounts(sourceData) {
+    var domCounts = readCountsDirectFromOptions(document);
+    if (domCounts.total > 0) return domCounts;
+    var high = 0, med = 0, low = 0;
+    if (sourceData && typeof sourceData === 'object') {
+      for (var idx = 1; idx <= 16; idx++) {
+        var v = sourceData['level_' + idx];
+        if (v === 'high') high++;
+        else if (v === 'med') med++;
+        else if (v === 'low') low++;
+      }
+    }
+    return { high: high, med: med, low: low, total: high + med + low };
+  }
+
+  function writeCountsToElement(el, textVal) {
+    if (!el) return;
+    el.textContent = textVal;
+    el.innerText = textVal;
+  }
+
+  function applyCountsToDom(rootEl, counts) {
+    if (!rootEl || !counts) return;
+    var badgesBox = rootEl.querySelector('.summary-badges');
+    if (badgesBox) {
+      badgesBox.innerHTML =
+        '<span>عالٍ: <strong>' + String(counts.high) + '</strong></span>' +
+        '<span>متوسط: <strong>' + String(counts.med) + '</strong></span>' +
+        '<span>منخفض: <strong>' + String(counts.low) + '</strong></span>' +
+        '<span>المُقيّم: <strong>' + String(counts.total) + ' / 16</strong></span>';
+      return;
+    }
+    writeCountsToElement(rootEl.querySelector('#countHigh'), String(counts.high));
+    writeCountsToElement(rootEl.querySelector('#countMed'), String(counts.med));
+    writeCountsToElement(rootEl.querySelector('#countLow'), String(counts.low));
+    writeCountsToElement(rootEl.querySelector('#countTotal'), String(counts.total) + ' / 16');
+  }
+
+  function updateCounter() {
+    var labels = document.querySelectorAll('.criteria-list .radio-option');
+    for (var i = 0; i < labels.length; i++) {
+      var inp = labels[i].querySelector('input[type="radio"]');
+      if (inp && inp.checked) {
+        labels[i].classList.add('selected');
+      } else {
+        labels[i].classList.remove('selected');
+      }
+    }
+    var counts = readCountsDirectFromOptions(document);
+    writeCountsToElement(document.getElementById('countHigh'), String(counts.high));
+    writeCountsToElement(document.getElementById('countMed'), String(counts.med));
+    writeCountsToElement(document.getElementById('countLow'), String(counts.low));
+    writeCountsToElement(document.getElementById('countTotal'), String(counts.total) + ' / 16');
+  }
+
+  var canvas = document.getElementById('signaturePad');
+  var ctx = canvas ? canvas.getContext('2d') : null;
+  var drawing = false;
+
+  function setupCanvas() {
+    if (!canvas || !ctx) return;
+    var ratio = Math.max(window.devicePixelRatio || 1, 1);
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var prev = null;
+    try { prev = canvas.toDataURL(); } catch (err) {}
+    canvas.width = rect.width * ratio;
+    canvas.height = rect.height * ratio;
+    ctx.scale(ratio, ratio);
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#0f172a';
+    if (prev) {
+      var img = new Image();
+      img.onload = function () { ctx.drawImage(img, 0, 0, rect.width, rect.height); };
+      img.src = prev;
+    }
+  }
+
+  window.addEventListener('resize', setupCanvas);
+  setTimeout(setupCanvas, 150);
+
+  function getPoint(e) {
+    var rect = canvas.getBoundingClientRect();
+    var x = (e.touches && e.touches.length ? e.touches[0].clientX : e.clientX) - rect.left;
+    var y = (e.touches && e.touches.length ? e.touches[0].clientY : e.clientY) - rect.top;
+    return { x: x, y: y };
+  }
+
+  if (canvas) {
+    canvas.addEventListener('mousedown', function (e) {
+      drawing = true;
+      var p = getPoint(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener('mousemove', function (e) {
+      if (!drawing) return;
+      var p = getPoint(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    window.addEventListener('mouseup', function () {
+      if (drawing) {
+        drawing = false;
+        saveState();
+      }
+    });
+    canvas.addEventListener('touchstart', function (e) {
+      drawing = true;
+      var p = getPoint(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', function (e) {
+      if (!drawing) return;
+      if (e.cancelable) e.preventDefault();
+      var p = getPoint(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }, { passive: false });
+    canvas.addEventListener('touchend', function () {
+      if (drawing) {
+        drawing = false;
+        saveState();
+      }
+    });
+  }
+
+  window.clearSigPad = function () {
+    if (canvas && ctx) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      saveState();
+    }
+  };
+
+  function showMsg(text) {
+    var toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = text;
+    toast.style.display = 'block';
+    clearTimeout(window._msgTimer);
+    window._msgTimer = setTimeout(function () { toast.style.display = 'none'; }, 3500);
+  }
+
+  function collectFormData() {
+    var data = {};
+    var els = document.getElementById('evalForm').querySelectorAll('input, select, textarea');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.name) continue;
+      if (el.type === 'radio') {
+        if (el.checked) data[el.name] = el.value;
+      } else {
+        data[el.name] = el.value;
+      }
+    }
+    try { if (canvas) data.signature = canvas.toDataURL(); } catch (err) {}
+    return data;
+  }
+
+  function saveState() {
+    var data = collectFormData();
+    setStoredData(data);
+    return data;
+  }
+
+  window.saveFormExplicitly = function () {
+    saveState();
+    updateCounter();
+    syncAllExportTextBlocks();
+    showMsg('تم حفظ جميع بيانات الصفحتين والملاحظات والتوصيات والتوقيع بنجاح.');
+  };
+
+  function loadState() {
+    var data = getStoredData();
+    if (!data) {
+      syncAllExportTextBlocks();
+      return;
+    }
+    var els = document.getElementById('evalForm').querySelectorAll('input, select, textarea');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.name || !(el.name in data)) continue;
+      if (el.type === 'radio') {
+        el.checked = (el.value === data[el.name]);
+      } else {
+        el.value = data[el.name];
+      }
+    }
+    if (data.signature && canvas && ctx) {
+      var img = new Image();
+      img.onload = function () {
+        var rect = canvas.getBoundingClientRect();
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      };
+      img.src = data.signature;
+    }
+    updateCounter();
+    syncAllExportTextBlocks();
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.type === 'radio') {
+      updateCounter();
+      saveState();
+    } else if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) {
+      saveState();
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.tagName === 'TEXTAREA') {
+      autoResizeTextarea(e.target);
+      saveState();
+    } else if (e.target && e.target.tagName === 'INPUT') {
+      saveState();
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    if (e.target && (e.target.type === 'radio' || e.target.closest('.radio-option'))) {
+      setTimeout(function () {
+        updateCounter();
+        saveState();
+      }, 0);
+    }
+  });
+
+  function cloneAndHydrateBlock(sourceBlock, dataSnapshot) {
+    var clone = sourceBlock.cloneNode(true);
+    clone.classList.remove('pdf-page-break');
+    clone.style.cssText = [
+      'width:794px',
+      'max-width:794px',
+      'background:#ffffff',
+      'direction:rtl',
+      'overflow:visible',
+      'box-sizing:border-box',
+      'padding:4px 8px'
+    ].join(';');
+
+    clone.querySelectorAll('input[type="text"], input[type="date"]').forEach(function (inp) {
+      var val = (dataSnapshot && inp.name && (inp.name in dataSnapshot)) ? dataSnapshot[inp.name] : inp.value;
+      var span = document.createElement('div');
+      span.textContent = val || '-';
+      span.style.cssText = 'padding:3px 6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;color:#0f172a;font-size:0.88rem;min-height:22px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;';
+      inp.parentNode.replaceChild(span, inp);
+    });
+
+    clone.querySelectorAll('select').forEach(function (sel) {
+      var val = (dataSnapshot && sel.name && (sel.name in dataSnapshot)) ? dataSnapshot[sel.name] : sel.value;
+      var chosen = val || '-';
+      var span = document.createElement('div');
+      span.textContent = chosen;
+      span.style.cssText = 'padding:3px 6px;border:1px solid #cbd5e1;border-radius:5px;background:#fff;color:#0f172a;font-size:0.88rem;min-height:22px;overflow-wrap:anywhere;word-break:break-word;';
+      sel.parentNode.replaceChild(span, sel);
+    });
+
+    clone.querySelectorAll('input[type="radio"]').forEach(function (rad) {
+      var liveChecked = document.querySelector('#evalForm input[name="' + rad.name + '"]:checked');
+      var effectiveVal = liveChecked ? liveChecked.value : ((dataSnapshot && rad.name && (rad.name in dataSnapshot)) ? dataSnapshot[rad.name] : null);
+      var isChecked = (effectiveVal !== null && rad.value === effectiveVal);
+      rad.checked = isChecked;
+      if (isChecked) rad.setAttribute('checked', 'checked');
+      else rad.removeAttribute('checked');
+      var lbl = rad.closest('.radio-option');
+      if (lbl) {
+        if (isChecked) {
+          lbl.classList.add('selected');
+          lbl.style.backgroundColor = '#eef8f9';
+          lbl.style.borderColor = '#008996';
+          lbl.style.color = '#00606b';
+        } else {
+          lbl.classList.remove('selected');
+          lbl.style.backgroundColor = '#ffffff';
+          lbl.style.borderColor = '#cbd5e1';
+          lbl.style.color = '#1e293b';
+          lbl.style.opacity = '0.45';
+        }
+      }
+    });
+
+    clone.querySelectorAll('textarea').forEach(function (ta) {
+      var rawVal = (dataSnapshot && ta.name && (ta.name in dataSnapshot)) ? dataSnapshot[ta.name] : ta.value;
+      var hasVal = Boolean((rawVal || '').trim());
+      var span = document.createElement('div');
+      span.textContent = hasVal ? rawVal : (ta.getAttribute('placeholder') || 'ملاحظات...');
+      span.style.cssText = [
+        'padding:4px 7px',
+        'border:1px solid #cbd5e1',
+        'border-radius:5px',
+        'background:#fff',
+        'color:' + (hasVal ? '#0f172a' : '#64748b'),
+        'font-size:0.86rem',
+        'line-height:1.35',
+        'height:auto',
+        'min-height:22px',
+        'white-space:pre-wrap',
+        'overflow-wrap:anywhere',
+        'word-break:break-word',
+        'overflow:visible'
+      ].join(';');
+      ta.parentNode.replaceChild(span, ta);
+    });
+
+    clone.querySelectorAll('.export-full-text').forEach(function (el) {
+      el.remove();
+    });
+
+    var sigCanvas = clone.querySelector('#signaturePad');
+    if (sigCanvas) {
+      var sigSrc = (dataSnapshot && dataSnapshot.signature) ? dataSnapshot.signature : '';
+      if (!sigSrc && canvas) {
+        try { sigSrc = canvas.toDataURL('image/png'); } catch (e) {}
+      }
+      var sigImg = document.createElement('img');
+      sigImg.src = sigSrc || '';
+      sigImg.style.cssText = 'width:100%;height:62px;object-fit:contain;background:#fff;border:1px solid #cbd5e1;border-radius:6px;display:block;';
+      sigCanvas.parentNode.replaceChild(sigImg, sigCanvas);
+    }
+
+    var snapCounts = computeEvaluationCounts(dataSnapshot || collectFormData());
+    applyCountsToDom(clone, snapCounts);
+
+    clone.querySelectorAll('.criteria-list').forEach(function (list) {
+      list.style.gap = '5px';
+    });
+    clone.querySelectorAll('.criterion-card').forEach(function (card) {
+      card.style.padding = '5px 8px';
+      card.style.overflow = 'visible';
+    });
+    clone.querySelectorAll('.criterion-top').forEach(function (top) {
+      top.style.flexDirection = 'row';
+      top.style.alignItems = 'center';
+      top.style.justifyContent = 'space-between';
+      top.style.gap = '8px';
+    });
+    clone.querySelectorAll('.radio-group').forEach(function (grp) {
+      grp.style.flexDirection = 'row';
+      grp.style.flexWrap = 'nowrap';
+      grp.style.gap = '4px';
+      grp.style.flexShrink = '0';
+    });
+    clone.querySelectorAll('.radio-option').forEach(function (opt) {
+      opt.style.padding = '2px 6px';
+      opt.style.fontSize = '0.82rem';
+      opt.style.flex = '0 0 auto';
+    });
+
+    return clone;
+  }
+
+  async function buildAccuratePdf(target, fileName, dataSnapshot) {
+    var jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) ? window.jspdf.jsPDF : null;
+    if (typeof html2canvas === 'undefined' || !jsPDFCtor) {
+      throw new Error('PDF libraries not ready');
+    }
+
+    var pageBlocks = target.querySelectorAll('.pdf-page-block');
+    var pdf = new jsPDFCtor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    var pageWidthMm = 210;
+    var pageHeightMm = 297;
+    var marginMm = 8;
+    var usableWidthMm = pageWidthMm - marginMm * 2;
+    var maxHeightMm = pageHeightMm - marginMm * 2;
+
+    for (var i = 0; i < pageBlocks.length; i++) {
+      var host = document.createElement('div');
+      host.style.cssText = [
+        'position:fixed',
+        'left:-10000px',
+        'top:0',
+        'width:794px',
+        'background:#ffffff',
+        'direction:rtl',
+        'z-index:-1',
+        'overflow:visible'
+      ].join(';');
+
+      var hydratedBlock = cloneAndHydrateBlock(pageBlocks[i], dataSnapshot);
+      host.appendChild(hydratedBlock);
+      document.body.appendChild(host);
+
+      var canvasImg = await html2canvas(hydratedBlock, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        scrollX: 0,
+        scrollY: 0,
+        width: 794,
+        windowWidth: 794,
+        backgroundColor: '#ffffff'
+      });
+
+      if (host.parentNode) host.parentNode.removeChild(host);
+
+      var imgData = canvasImg.toDataURL('image/jpeg', 0.98);
+      var renderedHeightMm = (canvasImg.height * usableWidthMm) / canvasImg.width;
+      var finalWidthMm = usableWidthMm;
+      var finalHeightMm = renderedHeightMm;
+
+      if (renderedHeightMm > maxHeightMm) {
+        var scaleRatio = maxHeightMm / renderedHeightMm;
+        finalHeightMm = maxHeightMm;
+        finalWidthMm = usableWidthMm * scaleRatio;
+      }
+
+      var xOffsetMm = marginMm + (usableWidthMm - finalWidthMm) / 2;
+      if (i > 0) pdf.addPage();
+      pdf.addImage(imgData, 'JPEG', xOffsetMm, marginMm, finalWidthMm, finalHeightMm);
+    }
+
+    pdf.save(fileName);
+  }
+
+  window.exportPdfAligned = function () {
+    var snapshot = saveState();
+    updateCounter();
+    syncAllExportTextBlocks();
+    var target = document.getElementById('printableArea');
+    var nameVal = (snapshot.assistantName || 'مساعد_رئيس_النطاق').trim().replace(/\s+/g, '_');
+    var fileName = 'استمارة_متابعة_' + nameVal + '_A4.pdf';
+
+    showMsg('جاري حفظ بيانات الصفحتين وتصدير ملف PDF...');
+    buildAccuratePdf(target, fileName, snapshot).then(function () {
+      showMsg('تم حفظ البيانات وتصدير ملف PDF بنجاح.');
+    }).catch(function () {
+      showMsg('تعذر التصدير المباشر؛ يمكنك فتح نافذة الطباعة وحفظها PDF.');
+    });
+  };
+
+  window.printFormAligned = function () {
+    saveState();
+    updateCounter();
+    syncAllExportTextBlocks();
+    showMsg('جاري فتح نافذة الطباعة...');
+    setTimeout(function () {
+      window.print();
+    }, 150);
+  };
+
+  window.addEventListener('beforeprint', function () {
+    saveState();
+    updateCounter();
+    syncAllExportTextBlocks();
+  });
+
+  function bindDirectRadioListeners() {
+    var radios = document.querySelectorAll('#evalForm input[type="radio"]');
+    for (var i = 0; i < radios.length; i++) {
+      radios[i].addEventListener('change', function () {
+        updateCounter();
+        saveState();
+      });
+      radios[i].addEventListener('click', function () {
+        setTimeout(function () {
+          updateCounter();
+          saveState();
+        }, 0);
+      });
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    bindDirectRadioListeners();
+    loadState();
+    updateCounter();
+  });
+</script>
+
+</body>
+</html>
+```[cite: 15]
